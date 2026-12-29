@@ -4,14 +4,19 @@
  * Google Member Map for SMF 2.1
  *
  * @package GoogleMemberMap
- * @version 1.2.11
+ * @version 1.2.15
  * @author Matthias
  * @copyright 2026 Matthias
  * @license BSD-3-Clause
  */
 
 if (!defined('SMF'))
-	die('No direct access...');
+{
+	if (file_exists(__DIR__ . '/SSI.php'))
+		require_once __DIR__ . '/SSI.php';
+	else
+		die('Unable to load SMF.');
+}
 
 db_extend('packages');
 
@@ -33,7 +38,8 @@ $defaults = array(
 	'gmm_enabled' => '1',
 	'gmm_api_key' => isset($modSettings['googleMap_Key']) ? $modSettings['googleMap_Key'] : '',
 	'gmm_search_enabled' => '0',
-	'gmm_menu_after' => 'members',
+	'gmm_menu_location' => 'main',
+	'gmm_menu_position' => 'default',
 	'gmm_default_lat' => isset($modSettings['googleMap_DefaultLat']) ? $modSettings['googleMap_DefaultLat'] : '0',
 	'gmm_default_lng' => isset($modSettings['googleMap_DefaultLong']) ? $modSettings['googleMap_DefaultLong'] : '0',
 	'gmm_default_zoom' => isset($modSettings['googleMap_DefaultZoom']) ? $modSettings['googleMap_DefaultZoom'] : '4',
@@ -54,26 +60,38 @@ foreach ($defaults as $key => $value)
 	if (!isset($modSettings[$key]))
 		updateSettings(array($key => $value));
 
-// Migrate coordinates from Google Member Map 5.x if those old member columns exist.
-if (isset($smcFunc['db_list_columns']))
+// One-time import only. Keep the non-personal migration flag on uninstall so
+// reinstalling cannot restore a location that a member previously deleted.
+if (empty($modSettings['gmm_legacy_migration_done']))
 {
-	$member_columns = $smcFunc['db_list_columns']('{db_prefix}members', false);
-	if (in_array('latitude', $member_columns, true) && in_array('longitude', $member_columns, true))
+	if (isset($smcFunc['db_list_columns']))
 	{
-		$has_pindate = in_array('pindate', $member_columns, true);
-		$request = $smcFunc['db_query']('', '
-			SELECT id_member, latitude, longitude' . ($has_pindate ? ', pindate' : '') . '
-			FROM {db_prefix}members
-			WHERE latitude <> {float:zero} OR longitude <> {float:zero}', array('zero' => 0));
-		while ($row = $smcFunc['db_fetch_assoc']($request))
+		$member_columns = $smcFunc['db_list_columns']('{db_prefix}members', false);
+		if (in_array('latitude', $member_columns, true) && in_array('longitude', $member_columns, true))
 		{
-			$smcFunc['db_insert']('ignore', '{db_prefix}google_member_map',
-				array('id_member' => 'int', 'latitude' => 'float', 'longitude' => 'float', 'pindate' => 'int'),
-				array((int) $row['id_member'], (float) $row['latitude'], (float) $row['longitude'], $has_pindate ? (int) $row['pindate'] : time()),
-				array('id_member'));
+			$has_pindate = in_array('pindate', $member_columns, true);
+			$request = $smcFunc['db_query']('', '
+				SELECT id_member, latitude, longitude' . ($has_pindate ? ', pindate' : '') . '
+				FROM {db_prefix}members
+				WHERE is_activated = {int:active} AND latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180
+				AND ' . ($has_pindate ? 'pindate > 0' : '(latitude <> {float:zero} OR longitude <> {float:zero})'), array('active' => 1, 'zero' => 0));
+			while ($row = $smcFunc['db_fetch_assoc']($request))
+			{
+				if (!is_numeric($row['latitude']) || !is_numeric($row['longitude']))
+					continue;
+				$lat = (float) $row['latitude'];
+				$lng = (float) $row['longitude'];
+				if (!is_finite($lat) || !is_finite($lng) || abs($lat) > 90 || abs($lng) > 180)
+					continue;
+				$smcFunc['db_insert']('ignore', '{db_prefix}google_member_map',
+					array('id_member' => 'int', 'latitude' => 'float', 'longitude' => 'float', 'pindate' => 'int'),
+					array((int) $row['id_member'], $lat, $lng, $has_pindate ? (int) $row['pindate'] : time()),
+					array('id_member'));
+			}
+			$smcFunc['db_free_result']($request);
 		}
-		$smcFunc['db_free_result']($request);
 	}
+	updateSettings(array('gmm_legacy_migration_done' => '1'));
 }
 
 // Preserve the old mod's convenient defaults: all normal non-post groups may view/place pins.

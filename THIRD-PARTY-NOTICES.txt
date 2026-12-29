@@ -1,0 +1,13 @@
+Google Member Map 1.2.15 - third-party notices
+
+MarkerClustererPlus for Google Maps V3 (legacy compiled library)
+Upstream: https://github.com/googlemaps/js-markerclustererplus
+Author: Gary Little; based on MarkerClusterer by Xiaoxi Wu.
+License: Apache License, Version 2.0 (LICENSE-MarkerClusterer.txt).
+The compiled implementation came from scripts/markerclusterer_compiled.js
+in the originally supplied Google Member Map archive. That copy contains no
+copyright header or version number. Its precise upstream release has not
+been identified; the original copyright year and notice cannot be verified.
+Modifications in this project: centered cluster-count text, a mod-specific
+filename and isolated JS namespace. The mod's BSD-3-Clause license does not
+replace the upstream Apache-2.0 license.

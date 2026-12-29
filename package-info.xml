@@ -3,41 +3,45 @@
 <package-info xmlns="http://www.simplemachines.org/xml/package-info" xmlns:smf="http://www.simplemachines.org/">
 	<id>Matthias:GoogleMemberMap</id>
 	<name>Google Member Map</name>
-	<version>1.2.11</version>
+	<version>1.2.15</version>
 	<type>modification</type>
 
-	<upgrade from="1.0.0-1.2.10" for="2.1.0-2.1.99">
+	<upgrade from="1.0.0-1.2.14" for="2.1.0-2.1.99">
 		<require-file name="Sources/GoogleMemberMap.php" destination="$sourcedir" />
 		<require-file name="Themes/default/GoogleMemberMap.template.php" destination="$themedir" />
 		<require-file name="Themes/default/images/googlemembermap.png" destination="$themes_dir/default/images" />
 		<require-file name="Themes/default/css/GoogleMemberMap.css" destination="$themedir/css" />
 		<require-file name="Themes/default/scripts/GoogleMemberMap.js" destination="$themedir/scripts" />
-		<require-file name="Themes/default/scripts/markerclusterer_compiled.js" destination="$themedir/scripts" />
+		<require-file name="Themes/default/scripts/GoogleMemberMap.clusterer.js" destination="$themedir/scripts" />
 		<require-file name="Themes/default/languages/GoogleMemberMap.english.php" destination="$languagedir" />
 		<require-file name="Themes/default/languages/GoogleMemberMap.german.php" destination="$languagedir" />
 		<require-file name="Themes/default/languages/GoogleMemberMap.german_informal.php" destination="$languagedir" />
 		<code type="file">upgrade.php</code>
+		<hook hook="integrate_load_theme" function="gmm_load_theme" file="$sourcedir/GoogleMemberMap.php" reverse="true" error="ignore" />
+		<hook hook="integrate_delete_members" function="gmm_delete_members" file="$sourcedir/GoogleMemberMap.php" />
 		<hook hook="integrate_load_custom_profile_fields" function="gmm_load_custom_profile_fields" file="$sourcedir/GoogleMemberMap.php" reverse="true" error="ignore" />
 		<hook hook="integrate_load_custom_profile_fields" function="gmm_load_custom_profile_fields" file="$sourcedir/GoogleMemberMap.php" />
 		<hook hook="integrate_setup_profile_context" function="gmm_setup_profile_context" file="$sourcedir/GoogleMemberMap.php" />
+		<hook hook="integrate_current_action" function="gmm_current_action" file="$sourcedir/GoogleMemberMap.php" />
 		<redirect url="?action=admin;area=modsettings;sa=googlemembermap" />
 	</upgrade>
 
 	<install for="2.1.0-2.1.99">
-		<readme parsebbc="true">readme.txt</readme>
+		<readme type="file" parsebbc="true">readme.txt</readme>
 		<require-file name="Sources/GoogleMemberMap.php" destination="$sourcedir" />
 		<require-file name="Themes/default/GoogleMemberMap.template.php" destination="$themedir" />
 		<require-file name="Themes/default/images/googlemembermap.png" destination="$themes_dir/default/images" />
 		<require-file name="Themes/default/css/GoogleMemberMap.css" destination="$themedir/css" />
 		<require-file name="Themes/default/scripts/GoogleMemberMap.js" destination="$themedir/scripts" />
-		<require-file name="Themes/default/scripts/markerclusterer_compiled.js" destination="$themedir/scripts" />
+		<require-file name="Themes/default/scripts/GoogleMemberMap.clusterer.js" destination="$themedir/scripts" />
 		<require-file name="Themes/default/languages/GoogleMemberMap.english.php" destination="$languagedir" />
 		<require-file name="Themes/default/languages/GoogleMemberMap.german.php" destination="$languagedir" />
 		<require-file name="Themes/default/languages/GoogleMemberMap.german_informal.php" destination="$languagedir" />
 		<database>install.php</database>
 		<hook hook="integrate_actions" function="gmm_actions" file="$sourcedir/GoogleMemberMap.php" />
 		<hook hook="integrate_menu_buttons" function="gmm_menu_buttons" file="$sourcedir/GoogleMemberMap.php" />
-		<hook hook="integrate_load_theme" function="gmm_load_theme" file="$sourcedir/GoogleMemberMap.php" />
+		<hook hook="integrate_current_action" function="gmm_current_action" file="$sourcedir/GoogleMemberMap.php" />
+		<hook hook="integrate_delete_members" function="gmm_delete_members" file="$sourcedir/GoogleMemberMap.php" />
 		<hook hook="integrate_load_permissions" function="gmm_load_permissions" file="$sourcedir/GoogleMemberMap.php" />
 		<hook hook="integrate_admin_areas" function="gmm_admin_areas" file="$sourcedir/GoogleMemberMap.php" />
 		<hook hook="integrate_modify_modifications" function="gmm_modify_modifications" file="$sourcedir/GoogleMemberMap.php" />
@@ -52,7 +56,8 @@
 		<hook hook="integrate_modify_modifications" function="gmm_modify_modifications" file="$sourcedir/GoogleMemberMap.php" reverse="true" />
 		<hook hook="integrate_admin_areas" function="gmm_admin_areas" file="$sourcedir/GoogleMemberMap.php" reverse="true" />
 		<hook hook="integrate_load_permissions" function="gmm_load_permissions" file="$sourcedir/GoogleMemberMap.php" reverse="true" />
-		<hook hook="integrate_load_theme" function="gmm_load_theme" file="$sourcedir/GoogleMemberMap.php" reverse="true" />
+		<hook hook="integrate_delete_members" function="gmm_delete_members" file="$sourcedir/GoogleMemberMap.php" reverse="true" />
+		<hook hook="integrate_current_action" function="gmm_current_action" file="$sourcedir/GoogleMemberMap.php" reverse="true" />
 		<hook hook="integrate_menu_buttons" function="gmm_menu_buttons" file="$sourcedir/GoogleMemberMap.php" reverse="true" />
 		<hook hook="integrate_actions" function="gmm_actions" file="$sourcedir/GoogleMemberMap.php" reverse="true" />
 		<database>uninstall.php</database>
@@ -61,7 +66,7 @@
 		<remove-file name="$themes_dir/default/images/googlemembermap.png" />
 		<remove-file name="$themedir/css/GoogleMemberMap.css" />
 		<remove-file name="$themedir/scripts/GoogleMemberMap.js" />
-		<remove-file name="$themedir/scripts/markerclusterer_compiled.js" />
+		<remove-file name="$themedir/scripts/GoogleMemberMap.clusterer.js" />
 		<remove-file name="$languagedir/GoogleMemberMap.english.php" />
 		<remove-file name="$languagedir/GoogleMemberMap.german.php" />
 		<remove-file name="$languagedir/GoogleMemberMap.german_informal.php" />

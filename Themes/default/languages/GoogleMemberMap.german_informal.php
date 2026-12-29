@@ -4,7 +4,7 @@
  * Google Member Map for SMF 2.1
  *
  * @package GoogleMemberMap
- * @version 1.2.11
+ * @version 1.2.15
  * @author Matthias
  * @copyright 2026 Matthias
  * @license BSD-3-Clause
@@ -15,7 +15,15 @@ $txt['gmm_settings'] = 'Google Mitgliederkarte';
 $txt['gmm_settings_desc'] = 'Einstellungen für Mitgliederkarte, Geschlechts-Profilfeld und Pin-Gruppierung.';
 $txt['gmm_enabled'] = 'Google Mitgliederkarte aktivieren';
 $txt['gmm_api_key'] = 'Google Maps API-Schlüssel';
-$txt['gmm_menu_after'] = 'Menüpunkt einfügen nach';
+$txt['gmm_menu_location'] = 'Einbindung in das Menü';
+$txt['gmm_menu_location_main'] = 'Eigener Hauptmenüpunkt';
+$txt['gmm_menu_location_members'] = 'Untermenü von „Mitglieder“';
+$txt['gmm_menu_position'] = 'Position im Hauptmenü';
+$txt['gmm_menu_position_default'] = 'Standardposition';
+$txt['gmm_menu_before_item'] = 'Vor %s';
+$txt['gmm_menu_last'] = 'Am Ende';
+$txt['gmm_menu_position_unavailable'] = 'Vor %s (derzeit nicht verfügbar)';
+$txt['gmm_menu_position_desc'] = 'Die Liste enthält die für dich sichtbaren Hauptmenüpunkte, auch die anderer Mods. Ist der gewählte Menüpunkt für einen Besucher ausgeblendet, erscheint Member Map an der Standardposition. Diese Einstellung gilt auch, wenn „Mitglieder“ ausgeblendet ist und die Karte als eigener Menüpunkt erscheint.';
 $txt['gmm_map_settings_title'] = 'Karteneinstellungen';
 $txt['gmm_default_lat'] = 'Standard-Breitengrad';
 $txt['gmm_default_lng'] = 'Standard-Längengrad';
@@ -30,7 +38,7 @@ $txt['gmm_gender_settings_title'] = 'Pins nach Geschlecht';
 $txt['gmm_gender_enabled'] = 'Geschlechtsspezifische Pins verwenden';
 $txt['gmm_gender_field'] = 'Benutzerdefiniertes Profilfeld für Geschlecht';
 $txt['gmm_gender_field_none'] = '- Kein Feld ausgewählt -';
-$txt['gmm_gender_field_desc'] = 'Wähle das benutzerdefinierte SMF-2.1-Profilfeld aus, das das Geschlecht enthält.';
+$txt['gmm_gender_field_desc'] = 'Wähle das benutzerdefinierte SMF-2.1-Profilfeld aus, das das Geschlecht enthält. Es stehen nur aktive öffentliche Profilfelder zur Auswahl; nicht öffentliche oder deaktivierte Felder werden nicht für Pin-Farben verwendet.';
 $txt['gmm_cluster_settings_title'] = 'Pin-Gruppierung';
 $txt['gmm_cluster_enabled'] = 'Pin-Gruppierung aktivieren';
 $txt['gmm_cluster_min'] = 'Mindestanzahl Pins pro Gruppe';
@@ -48,8 +56,6 @@ $txt['gmm_saved'] = 'Dein Karten-Pin wurde gespeichert.';
 $txt['gmm_invalid_coordinates'] = 'Die ausgewählten Koordinaten sind ungültig.';
 $txt['gmm_member_pin'] = 'Mitglied';
 $txt['gmm_neutral'] = 'Nicht zugeordnet';
-$txt['gmm_male'] = 'Männlich';
-$txt['gmm_female'] = 'Weiblich';
 $txt['gmm_group_pins'] = 'Gruppe von Pins';
 $txt['gmm_neutral_color'] = 'Farbe für nicht zugeordnet';
 $txt['gmm_cluster_color'] = 'Farbe für gruppierte Pins';
@@ -59,18 +65,17 @@ $txt['gmm_gender_select_field_notice'] = 'Wähle zuerst ein benutzerdefiniertes 
 $txt['gmm_gender_no_options'] = 'Das ausgewählte benutzerdefinierte Profilfeld enthält keine auswählbaren Optionen.';
 $txt['gmm_profile_location'] = 'Ort auf der Karte';
 $txt['gmm_profile_location_desc'] = 'Ein Kartenausschnitt mit dem von dir gesetzten Pin.';
-$txt['gmm_profile_map'] = 'Karte';
-$txt['gmm_set_pin'] = 'Pin setzen';
 $txt['gmm_search_enabled'] = 'Ortssuche aktivieren';
 $txt['gmm_search_enabled_desc'] = 'Zeigt das Suchfeld für Orte auf der Seite „Pin setzen“ an. Dafür wird Places API (New) benötigt. Deaktiviere diese Option, wenn nur die Maps JavaScript API verwendet werden soll.';
 
-$txt['gmm_menu_title'] = 'Member Map';
+$txt['gmm_menu_title'] = 'Mitgliederkarte';
+$txt['gmm_menu_subtitle'] = 'Mitgliederkarte anschauen';
 $txt['gmm_pin_size'] = 'Größe der Mitglieder-Pins';
 $txt['gmm_pin_size_desc'] = 'Breite einzelner Mitglieder-Pins in Pixeln (16–64).';
 $txt['gmm_cluster_pin_size'] = 'Größe gruppierter Pins';
 $txt['gmm_cluster_pin_size_desc'] = 'Größe der Gruppen-/Cluster-Pins in Pixeln (24–96).';
 $txt['gmm_terms_notice'] = 'By enabling and using this SMF modification you are acknowledging and agreeing to the [url=https://developers.google.com/maps/terms?csw=1]Google terms of use[/url].';
-$txt['gmm_pin_privacy_help'] = 'Setze deinen Pin so nah an deinen Standort, wie du dich damit wohlfühlst.';
+$txt['gmm_pin_privacy_help'] = 'Setze deinen Pin so nah an deinen Standort, wie du dich damit wohlfühlst. Dein Pin und sein Standort sind für alle sichtbar, die die Mitgliederkarte ansehen dürfen.';
 $txt['gmm_place_help_no_search'] = 'Klicke auf die Karte, um deinen Pin zu setzen. Ziehe den Pin, um seine Position genauer festzulegen.';
 $txt['gmm_google_setup_title'] = 'Google Maps Platform einrichten';
 $txt['gmm_google_setup_guide'] = '[b]Für die Karte erforderlich[/b]
@@ -97,3 +102,5 @@ $txt['permissionname_googleMap_view'] = 'Member Map ansehen';
 $txt['permissionname_googleMap_place'] = 'Eigenen Karten-Pin setzen oder ändern';
 $txt['permissionhelp_googleMap_view'] = 'Erlaubt Mitgliedern dieser Gruppe, die Member Map und Kartenausschnitte in Benutzerprofilen anzusehen.';
 $txt['permissionhelp_googleMap_place'] = 'Erlaubt Mitgliedern dieser Gruppe, den eigenen Pin auf der Member Map zu setzen, zu ändern oder zu entfernen.';
+
+$txt['gmm_api_key_missing'] = 'Der Google Maps API-Schlüssel ist nicht konfiguriert.';

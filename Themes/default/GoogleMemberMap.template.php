@@ -4,14 +4,11 @@
  * Google Member Map for SMF 2.1
  *
  * @package GoogleMemberMap
- * @version 1.2.11
+ * @version 1.2.15
  * @author Matthias
  * @copyright 2026 Matthias
  * @license BSD-3-Clause
  */
-
-if (!defined('SMF'))
-	die('No direct access...');
 
 function template_gmm_admin_settings()
 {
@@ -26,11 +23,14 @@ function template_gmm_admin_settings()
 			<div class="gmm_setting"><label><input type="checkbox" name="gmm_enabled" value="1"', !empty($modSettings['gmm_enabled']) ? ' checked' : '', '> ', $txt['gmm_enabled'], '</label><br><span class="smalltext">', parse_bbc($txt['gmm_terms_notice']), '</span></div>
 			<div class="gmm_setting"><label>', $txt['gmm_api_key'], '<input type="text" name="gmm_api_key" value="', $h($modSettings['gmm_api_key'] ?? ''), '" size="50"></label></div>
 			<div class="gmm_setting"><label><input type="checkbox" name="gmm_search_enabled" value="1"', !empty($modSettings['gmm_search_enabled']) ? ' checked' : '', '> ', $txt['gmm_search_enabled'], '</label><br><span class="smalltext">', $txt['gmm_search_enabled_desc'], '</span></div>
-			<div class="gmm_setting"><label>', $txt['gmm_menu_after'], '<select name="gmm_menu_after">';
-	$menus = array('home' => $txt['home'], 'search' => $txt['search'], 'members' => $txt['members'], 'calendar' => $txt['calendar'], 'profile' => $txt['profile']);
-	foreach ($menus as $key => $label)
-		echo '<option value="', $key, '"', ($modSettings['gmm_menu_after'] ?? 'members') === $key ? ' selected' : '', '>', $label, '</option>';
-	echo '</select></label></div>
+			<div class="gmm_setting"><label>', $txt['gmm_menu_location'], '<select name="gmm_menu_location">
+				<option value="main"', ($modSettings['gmm_menu_location'] ?? 'main') === 'main' ? ' selected' : '', '>', $txt['gmm_menu_location_main'], '</option>
+				<option value="members"', ($modSettings['gmm_menu_location'] ?? 'main') === 'members' ? ' selected' : '', '>', $txt['gmm_menu_location_members'], '</option>
+			</select></label></div>
+			<div class="gmm_setting"><label>', $txt['gmm_menu_position'], '<select name="gmm_menu_position">';
+	foreach ($a['menu_positions'] as $key => $label)
+		echo '<option value="', $h($key), '"', $a['menu_position'] === $key ? ' selected' : '', '>', $h($label), '</option>';
+	echo '</select><span class="smalltext">', $txt['gmm_menu_position_desc'], '</span></label></div>
 		</div>
 
 		<div class="cat_bar"><h3 class="catbg">', $txt['gmm_map_settings_title'], '</h3></div>
@@ -106,7 +106,7 @@ function template_gmm_map()
 	global $context, $txt, $scripturl, $modSettings;
 
 	echo '<div class="cat_bar"><h3 class="catbg">', $txt['gmm_title'], '</h3></div><div class="windowbg gmm_panel"><div id="gmm_map" class="gmm_map"></div><div class="gmm_footer">', sprintf($txt['gmm_pin_count'], count($context['gmm_markers']));
-	if (allowedTo('googleMap_place'))
+	if (empty($context['user']['is_guest']) && allowedTo('googleMap_place'))
 		echo ' &nbsp; <a class="button" href="', $scripturl, '?action=googlemap;sa=place">', $txt['gmm_my_pin'], '</a>';
 	echo '</div>';
 
@@ -114,7 +114,7 @@ function template_gmm_map()
 	{
 		echo '<div class="gmm_legend"><span><img src="', $context['gmm_config']['icons']['neutral'], '" alt="">', !empty($modSettings['gmm_gender_enabled']) ? $txt['gmm_neutral'] : $txt['gmm_member_pin'], '</span>';
 		if (!empty($modSettings['gmm_gender_enabled']))
-			foreach ($context['gmm_config']['legend'] as $item)
+			foreach ($context['gmm_legend'] as $item)
 				echo '<span><img src="', $item['icon'], '" alt="">', htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8'), '</span>';
 		if (!empty($modSettings['gmm_cluster_enabled']))
 			echo '<span><img class="gmm_cluster_icon" src="', $context['gmm_config']['icons']['cluster'], '" alt="">', $txt['gmm_group_pins'], '</span>';
@@ -141,29 +141,29 @@ function template_gmm_place()
 	if (!empty($context['gmm_config']['searchEnabled']))
 		echo '<div class="gmm_search_row"><div id="gmm_search" data-placeholder="', htmlspecialchars($txt['gmm_search_placeholder'], ENT_QUOTES, 'UTF-8'), '"></div></div>';
 	echo '<div id="gmm_map" class="gmm_map"></div><form action="', $scripturl, '?action=googlemap;sa=place" method="post" class="gmm_pin_form">
-		<input type="hidden" name="gmm_lat" id="gmm_lat" value="', htmlspecialchars((string) $context['gmm_pin']['latitude'], ENT_QUOTES), '">
-		<input type="hidden" name="gmm_lng" id="gmm_lng" value="', htmlspecialchars((string) $context['gmm_pin']['longitude'], ENT_QUOTES), '">
+		<input type="hidden" name="gmm_lat" id="gmm_lat" value="', htmlspecialchars(!empty($context['gmm_pin']['pindate']) ? (string) $context['gmm_pin']['latitude'] : '', ENT_QUOTES, 'UTF-8'), '">
+		<input type="hidden" name="gmm_lng" id="gmm_lng" value="', htmlspecialchars(!empty($context['gmm_pin']['pindate']) ? (string) $context['gmm_pin']['longitude'] : '', ENT_QUOTES, 'UTF-8'), '">
 		<input type="hidden" name="', $context['session_var'], '" value="', $context['session_id'], '">
 		<input type="hidden" name="', $context['gmm-pin_token_var'], '" value="', $context['gmm-pin_token'], '">
 		<div class="gmm_pin_instructions"><p>', $txt['gmm_pin_privacy_help'], '</p><p>', !empty($context['gmm_config']['searchEnabled']) ? $txt['gmm_place_help'] : $txt['gmm_place_help_no_search'], '</p></div>
-		<button class="button" type="submit" name="gmm_save_pin" value="1">', $txt['save'], '</button>
-		<button class="button" type="submit" name="gmm_remove" value="1" onclick="return confirm(\'', addslashes($txt['gmm_remove_confirm']), '\');">', $txt['gmm_remove_pin'], '</button>
+		<button class="button" type="submit" name="gmm_save_pin" value="1"', empty($context['gmm_pin']['pindate']) ? ' disabled' : '', '>', $txt['save'], '</button>
+		<button class="button" type="submit" name="gmm_remove" value="1" data-confirm="', htmlspecialchars($txt['gmm_remove_confirm'], ENT_QUOTES, 'UTF-8'), '" onclick="return confirm(this.dataset.confirm);">', $txt['gmm_remove_pin'], '</button>
 		<a class="button" href="', $scripturl, '?action=googlemap">', $txt['gmm_back_map'], '</a></form></div>';
 	gmm_template_bootstrap(array());
 }
 
 function gmm_template_bootstrap($markers)
 {
-	global $context, $modSettings;
+	global $context, $modSettings, $txt;
 	$config = $context['gmm_config'];
 	$config['markers'] = $markers;
-	$config['existingPin'] = !empty($context['gmm_pin']) ? array('lat' => (float) $context['gmm_pin']['latitude'], 'lng' => (float) $context['gmm_pin']['longitude']) : null;
-	echo '<script>window.GoogleMemberMapConfig=', json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT), ';</script>';
+	$config['existingPin'] = !empty($context['gmm_pin']['pindate']) ? array('lat' => (float) $context['gmm_pin']['latitude'], 'lng' => (float) $context['gmm_pin']['longitude']) : null;
+	echo '<script>window.GoogleMemberMapConfig=', gmm_json($config), ';</script>';
 	if (empty($modSettings['gmm_api_key']))
-		echo '<div class="errorbox">Google Maps API key is not configured.</div>';
+		echo '<div class="errorbox">', $txt['gmm_api_key_missing'], '</div>';
 	else
 	{
-		$places = !empty($config['placeMode']) && !empty($config['searchEnabled']) ? '&libraries=places' : '';
-		echo '<script>if(typeof window.initGoogleMemberMap!=="function"){window.initGoogleMemberMap=function(){window.GoogleMemberMapPending=true;};}</script><script async src="https://maps.googleapis.com/maps/api/js?key=', rawurlencode($modSettings['gmm_api_key']), '&loading=async&v=weekly', $places, '&callback=initGoogleMemberMap"></script>';
+		$places = !empty($config['placeMode']) && !empty($config['searchEnabled']) ? '&amp;libraries=places' : '';
+		echo '<script>if(typeof window.initGoogleMemberMap!=="function"){window.initGoogleMemberMap=function(){window.GoogleMemberMapPending=true;};}</script><script async src="https://maps.googleapis.com/maps/api/js?key=', rawurlencode($modSettings['gmm_api_key']), '&amp;loading=async&amp;v=weekly', $places, '&amp;callback=initGoogleMemberMap"></script>';
 	}
 }

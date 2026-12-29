@@ -1,4 +1,4 @@
-# Google Member Map 1.2.11 for SMF 2.1
+# Google Member Map 1.2.15 for SMF 2.1
 
 Google Member Map adds a Google Maps based member map to Simple Machines Forum 2.1 without patching SMF core files.
 
@@ -35,15 +35,46 @@ The original SMF profile-field value is used only as the stable lookup value. It
 
 ## Uninstallation
 
-Uninstallation removes the integration hooks, mod settings, permissions, and the `google_member_map` table created by the mod. Legacy member columns from older Google Member Map versions are not removed.
+Uninstallation removes the integration hooks, mod settings (except the non-personal one-time migration flag), permissions, and the `google_member_map` table created by the mod. Legacy member columns from older Google Member Map versions are not removed.
 
 ## License
 
-BSD 3-Clause. See `LICENSE` and `license.txt`.
+BSD 3-Clause. See `LICENSE`.
 
 
 Profile map: When a member has placed a pin, their public profile summary shows a compact map centered on that pin.
 
+
+## 1.2.15
+
+- Main menu: Member Map (English), Mitgliederkarte (German).
+- Members submenu: View the membermap (English), Mitgliederkarte anschauen (German), immediately after the native View the memberlist entry.
+
+## 1.2.14 — Security and cleanup
+
+- Only active public SMF profile fields can supply marker categories; private or disabled fields use neutral pins. The setting is intentionally conservative (SMF privacy value 0).
+- Removed the KML export. Invalid or absent coordinates are rejected server-side; valid (0, 0) pins work.
+- Account deletion removes map coordinates via SMF hooks; upgrade purges already-orphaned rows.
+- The one-time legacy migration flag survives uninstallation (no personal data). Older versions uninstalled before this flag was added cannot be detected retrospectively.
+- Place search now respects the saved setting. Member popup details load only on demand; hidden online status is not exposed and image markup is not inserted as HTML.
+- Only activated members with valid, explicitly saved pins are shown. Existing map-view and pin permissions remain unchanged.
+- Common profile map and marker-query code consolidated; no global CSS hook. Removed unused translations, obsolete settings and duplicate license file.
+- The legacy clusterer is now isolated under a mod-specific filename and namespace, with separate Apache-2.0 documentation. The former generic file is deliberately not deleted on upgrade in case another mod uses it. The exact upstream version is unknown; see THIRD-PARTY-NOTICES.txt.
+- The main map still loads all lightweight marker positions for complete search and clustering; full member contexts are no longer loaded in bulk.
+
+## 1.2.13
+
+- Main menu positioning now uses the visible SMF main menu, including menu items from other mods.
+- Select Default position, Before any available entry (with its action shown where applicable), or At the end.
+- If the selected entry is unavailable to a visitor, Member Map uses its default position before Members. A saved but unavailable selection remains in the admin dropdown.
+- The optional Members submenu remains supported. Previous first/after settings remain compatible until saved as an equivalent new selection.
+
+## 1.2.12
+
+- Choose a separate main-menu item or a submenu of the native Members menu.
+- Choose the position before or after a native menu item, or at the beginning or end of the main menu.
+- Retains the old position setting on upgrade. The native Members menu is not made visible to users without the corresponding SMF permission; authorized map viewers can still use the separate map menu item.
+- Highlights Members while viewing the map in submenu mode.
 
 ## 1.2.11
 

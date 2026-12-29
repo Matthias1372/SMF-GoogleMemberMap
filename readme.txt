@@ -1,4 +1,4 @@
-[center][size=18pt][b]Google Member Map 1.2.11 for SMF 2.1[/b][/size][/center]
+[center][size=18pt][b]Google Member Map 1.2.15 for SMF 2.1[/b][/size][/center]
 
 Google Member Map adds a Google Maps based member map to Simple Machines Forum 2.1 without modifying SMF core files.
 
@@ -32,14 +32,41 @@ A Google Maps JavaScript API key is required.
 [/list]
 
 [size=14pt][b]Uninstallation[/b][/size]
-Uninstallation removes the mod hooks, settings, permissions and its own google_member_map table. Legacy member columns from older versions are left untouched.
+Uninstallation removes the mod hooks, settings (except the non-personal migration flag), permissions and its own google_member_map table. Legacy member columns from older versions are left untouched.
 
 [size=14pt][b]License[/b][/size]
-BSD 3-Clause. See LICENSE and license.txt.
+BSD 3-Clause. See LICENSE.
 
 
 Profile map: When a member has placed a pin, their public profile summary shows a compact map centered on that pin.
 
+
+[b]1.2.15[/b]
+[list]
+[li]Localized main-menu and Members submenu labels; the map submenu now follows View the memberlist directly.[/li]
+[/list]
+
+[b]1.2.14 — Security and cleanup[/b]
+[list]
+[li]Only active public profile fields are used for marker colors. Removed KML export and added strict coordinate validation.[/li]
+[li]Deleted accounts' pins are removed automatically. Legacy migration is performed only once; a non-personal flag is retained after uninstallation.[/li]
+[li]Place search and popup data corrected; popup details load on demand, respecting hidden online status.[/li]
+[li]Removed unused code and settings; isolated the legacy clusterer under a unique name. See THIRD-PARTY-NOTICES.txt for upstream licensing.[/li]
+[/list]
+
+[b]1.2.13[/b]
+[list]
+[li]The menu position selector now lists the visible main menu items dynamically, including items from other mods.[/li]
+[li]Choose Default position, Before any available menu item, or At the end.[/li]
+[li]An unavailable target falls back to the default position. The Members submenu option is retained.[/li]
+[/list]
+
+[b]1.2.12[/b]
+[list]
+[li]Choose a separate main menu item or a submenu of the native Members menu.[/li]
+[li]Choose the position before or after a native menu item, or at the beginning or end of the main menu.[/li]
+[li]Keeps the previous setting on upgrade and respects existing permissions.[/li]
+[/list]
 
 [b]1.2.11[/b]
 [list]
